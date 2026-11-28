@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盛世桃源 · 海事公开资料索引</title>
+<meta name="description" content="海事公开资料索引：气象台账样例、避碰与号灯摘要、航行科普、公开法规摘要、资料目录。不含任何内部台账与个人信息。">
+<!--
+  ================================================================
+  盛世桃源 · 海事公开资料索引（单页静态站）
+  ----------------------------------------------------------------
+  【改动指南】——不用懂代码，照这个改就行
+  1. 改站名：搜「盛世桃源」，出现两处（<title> 和页头 h1），一起改。
+  2. 加一条气象样例：搜「气象样例行」，整行 <tr>...</tr> 复制一份，
+     改日期、时间、天气、风、云、浪即可。
+  3. 加一条法规：搜「法规条目」，复制整段 <article>…</article> 改文字。
+  4. 加一个资料：搜「索引行」，复制整行 <tr>…</tr>。
+  5. 改更新日期：搜「最后更新」，改那一行日期。
+  6. 全站只有这一个文件，样式在 <style> 里，不用装任何东西。
+
+  【铁律】这个文件是要上传到公网的：
+    只放公开常识、公开法规、合成样例数据。
+    不放台账原件、不放船员真名与证件号、不放船位坐标与 AIS 截图、
+    不放证书扫描件、不放公司往来文件。有一项混进来，整站就别发。
+  ================================================================
+-->
+<style>
+/* ========== 基础变量：想换配色，改这六行就够 ========== */
+:root{
+  --ink:#1f2933;        /* 正文墨色 */
+  --ink-soft:#5b6b7a;   /* 次要文字 */
+  --line:#dde3e9;       /* 分隔线 */
+  --bg:#fbfcfd;         /* 页面底色 */
+  --card:#ffffff;       /* 卡片底色 */
+  --accent:#2f5d7c;     /* 点缀色（深蓝，海事味道） */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 72px}
+
+/* ========== 页头 ========== */
+header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+h1{
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+  font-size:34px;letter-spacing:.06em;margin:0 0 6px;font-weight:700;color:var(--ink);
+}
+.sub{color:var(--ink-soft);font-size:15px;letter-spacing:.04em;margin:0}
+.disclaim{
+  margin-top:18px;padding:12px 14px;background:#f4f7f9;border-left:3px solid var(--accent);
+  font-size:13.5px;color:var(--ink-soft);line-height:1.7;
+}
+
+/* ========== 导航（手机端自动换行） ========== */
+nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:20px 0 4px;font-size:14px}
+nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+nav a:hover{border-bottom-color:var(--accent)}
+
+/* ========== 区块 ========== */
+section{padding-top:44px}
+h2{
+  font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+  font-size:20px;margin:0 0 4px;letter-spacing:.04em;font-weight:700;
+}
+h2 .num{color:var(--accent);font-size:15px;margin-right:8px;font-weight:400;letter-spacing:0}
+.lead{color:var(--ink-soft);font-size:14px;margin:0 0 18px}
+hr.rule{border:0;border-top:1px solid var(--line);margin:0}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:2px;
+  padding:18px 20px;margin:16px 0;
+}
+.card h3{font-size:15px;margin:0 0 8px;font-weight:600;color:var(--accent)}
+.card p{margin:6px 0;font-size:14.5px;color:var(--ink-soft)}
+.card p.k{color:var(--ink)}
+
+/* ========== 表格（手机端可横向滚动） ========== */
+.tablebox{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f4f7f9;color:var(--ink);font-weight:600;white-space:nowrap}
+td.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12.5px;color:var(--ink-soft)}
+.tag{
+  display:inline-block;padding:1px 7px;border:1px solid var(--line);border-radius:2px;
+  font-size:12px;color:var(--ink-soft);background:#fafbfc;white-space:nowrap;
+}
+.tag.warn{color:#8a4b00;border-color:#e8d3b0;background:#fdf7ee}
+
+/* ========== 法规条目 ========== */
+article{border-left:2px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
+article .src{font-size:12.5px;color:var(--ink-soft);margin:0 0 6px;letter-spacing:.02em}
+article .txt{font-size:14.5px;margin:0}
+
+/* ========== 页脚 ========== */
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-soft)}
+footer p{margin:6px 0}
+
+/* ========== 手机端微调 ========== */
+@media (max-width:600px){
+  h1{font-size:27px}
+  header{padding-top:36px}
+  .wrap{padding:0 16px 56px}
+  .card{padding:15px 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= 页头 ================= -->
+<header>
+  <h1>盛世桃源</h1>
+  <p class="sub">海事公开资料索引 · 岸边笔记</p>
+  <div class="disclaim">
+    本站只收公开类资料：公开法规摘要、通行做法、合成样例数据、资料目录。<br>
+    不含任何内部台账原件、船员个人信息、证书扫描件、船位与作业细节。<br>
+    所有内容供学习参考，正式作业与受检以现行法规原文、主管机关要求及船舶证书原件为准。
+  </div>
+  <nav>
+    <a href="#log">气象台账样例</a>
+    <a href="#know">海事知识摘要</a>
+    <a href="#sail">航行科普</a>
+    <a href="#law">公开法规摘要</a>
+    <a href="#index">资料索引</a>
+    <a href="#about">关于本站</a>
+  </nav>
+</header>
+
+<!-- ================= 一、气象台账样例 ================= -->
+<section id="log">
+  <h2><span class="num">一</span>气象台账样例</h2>
+  <p class="lead">下列数据为<strong>合成示例</strong>，用于演示填报格式，不对应任何真实观测记录。</p>
+
+  <div class="card">
+    <h3>一行式填报规则</h3>
+    <p class="k">顺序固定：时间 → 天气现象 → 能见度 → 风向 → 风级 → 云状 → 云量 → 浪向 → 浪级，其后接气压、气温、潮汐等辅助项。</p>
+    <p>能见度只分五档：优 / 良 / 一般 / 中 / 差，不写公里数，避免口径不一。</p>
+    <p>浪级按国际道格拉斯浪级 0–9，写“级＋名称”，如“4 中浪”；波高取有效波高 H1/3。</p>
+    <p>云状用国际缩写（如 Sc 层积云、Cu 淡积云、Ci 卷云、As 高层云、Ns 雨层云），云量写“几成”。</p>
+  </div>
+
+  <div class="tablebox">
+    <table>
+      <thead>
+        <tr>
+          <th>时间</th><th>天气现象</th><th>能见度</th><th>风向</th><th>风级</th>
+          <th>云状</th><th>云量</th><th>浪向</th><th>浪级</th><th>气压 hPa</th><th>气温 ℃</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 气象样例行：复制整行改内容即可 -->
+        <tr><td class="mono">示例 06:00</td><td>晴</td><td>优</td><td>NNE</td><td>3 级</td><td>Ci</td><td>2 成</td><td>NE</td><td>2 小浪</td><td>1019.4</td><td>9.8</td></tr>
+        <!-- 气象样例行 -->
+        <tr><td class="mono">示例 12:00</td><td>多云</td><td>良</td><td>NE</td><td>4 级</td><td>Sc</td><td>5 成</td><td>NE</td><td>3 轻浪</td><td>1017.8</td><td>13.2</td></tr>
+        <!-- 气象样例行 -->
+        <tr><td class="mono">示例 18:00</td><td>阴，有零星小雨</td><td>一般</td><td>ENE</td><td>5 级</td><td>As</td><td>8 成</td><td>E</td><td>4 中浪</td><td>1015.1</td><td>12.4</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lead">用途：便于统一口径、便于交接班核对；实船记录以船存原始台账为准，本站不保存任何实船观测件。</p>
+</section>
+<hr class="rule">
+
+<!-- ================= 二、海事知识摘要 ================= -->
+<section id="know">
+  <h2><span class="num">二</span>海事知识摘要</h2>
+  <p class="lead">只写通行做法与常识要点，不涉及具体船舶、具体航次。</p>
+
+  <div class="card">
+    <h3>避碰三条底线</h3>
+    <p class="k">瞭望：视觉、听觉、雷达与 AIS 并用，任何一样都不能替代另一样。</p>
+    <p class="k">安全航速：随能见度、通航密度、海况、操纵性能调整，不是“习惯速度”。</p>
+    <p class="k">让路与直航：让路船早让、大角度让；直航船保持航向航速，发觉对方未让路时可采取最有助于避碰的行动。</p>
+  </div>
+
+  <div class="card">
+    <h3>雾航要点</h3>
+    <p>进入能见度不良水域：降速、备车、加强瞭望、鸣放相应声号、开启航行号灯。</p>
+    <p>近岸作业区另需注意：渔船集群、养殖区边界、施工船锚缆与浮标，雷达上小目标多、回波不稳。</p>
+  </div>
+
+  <div class="card">
+    <h3>VTS 报告常识</h3>
+    <p>进入报告线前按规定频道报告：船名、呼号、位置、吃水、航向航速、目的港。</p>
+    <p>规则细节各地不同，以主管机关发布的 VTS 指南与航行通告为准。</p>
+  </div>
+
+  <div class="card">
+    <h3>锚泊与走锚</h3>
+    <p>出链长度按水深与底质把握，风流叠加时留足余量；锚泊中定期核对锚位。</p>
+    <p>发现走锚：先用车、后动锚，切勿盲目一次性收尽锚链。</p>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ================= 三、航行科普 ================= -->
+<section id="sail">
+  <h2><span class="num">三</span>航行科普</h2>
+  <p class="lead">讲常识，不讲本船位置、不讲作业面细节。</p>
+
+  <div class="card">
+    <h3>近岸工程水域避让</h3>
+    <p class="k">养殖区：边界多有浮标或桩绳，夜间识别难，宁可绕外圈，不切内角。</p>
+    <p class="k">渔区：渔船作业时航向多变，避让以“让清、让远”为主，不赌对方会让。</p>
+    <p class="k">施工区：先看航行通告的作业范围与临时航路，再定通过时机。</p>
+  </div>
+
+  <div class="card">
+    <h3>大风前后该看什么</h3>
+    <p>风前：核实锚地余地、检查甲板活动物件固定、确认主机与舵机状态。</p>
+    <p>风中：加密测风与锚位核对，注意阵风与涌浪叠加。</p>
+    <p>风后：逐步恢复作业，先查设备、再查索具、后开作业面。</p>
+  </div>
+
+  <div class="card">
+    <h3>交接班三句话</h3>
+    <p>现在什么情况；接下来要做什么；哪件事还没办完。</p>
+    <p>说不清第三条，就别急着交。</p>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ================= 四、公开法规摘要 ================= -->
+<section id="law">
+  <h2><span class="num">四</span>公开法规摘要</h2>
+  <p class="lead">
+    以下为公开法规的<strong>摘要与要点归纳</strong>，部分为原文摘句；
+    引用、执法与受检一律以官方公布文本为准，本站不作法律依据。
+  </p>
+
+  <!-- 法规条目：复制整段 article 改文字 -->
+  <article>
+    <p class="src">《1972 年国际海上避碰规则》第五条 · 瞭望（摘句）</p>
+    <p class="txt">“每一船舶应经常用视觉、听觉以及适合当时环境和情况的一切有效手段保持正规的瞭望，以便对局面和碰撞危险作出充分的估计。”</p>
+  </article>
+
+  <!-- 法规条目 -->
+  <article>
+    <p class="src">《1972 年国际海上避碰规则》第六条 · 安全航速（要点）</p>
+    <p class="txt">安全航速须综合考虑能见度、通航密度、操纵性能、夜间背景灯光、海况与吃水余量等因素；装有雷达的船舶还应考虑其性能局限与探测到的距离。</p>
+  </article>
+
+  <!-- 法规条目 -->
+  <article>
+    <p class="src">《1972 年国际海上避碰规则》第八条 · 避免碰撞的行动（要点）</p>
+    <p class="txt">采取避碰行动应积极、及早进行，并注意良好船艺；如环境允许，应避免一连串小动作，宜以大幅度的单次行动让清。</p>
+  </article>
+
+  <!-- 法规条目 -->
+  <article>
+    <p class="src">《中华人民共和国海上交通安全法》· 船舶适航与配员（要点）</p>
+    <p class="txt">船舶应持有有效的船舶证书、文书，按规定配备船员，保证船舶处于适航状态；不得超航区、超装载、超抗风等级航行。</p>
+  </article>
+
+  <!-- 法规条目 -->
+  <article>
+    <p class="src">防止船舶污染 · 生活垃圾与油类（要点）</p>
+    <p class="txt">油类与含油混合物、生活垃圾按规定分类留存并交岸接收，不得排放入海；排放与接收记录须如实记载。</p>
+  </article>
+</section>
+<hr class="rule">
+
+<!-- ================= 五、资料索引 ================= -->
+<section id="index">
+  <h2><span class="num">五</span>资料索引</h2>
+  <p class="lead">只列“有什么、干什么用”，<strong>原件与内部台账一律不出站</strong>。</p>
+
+  <div class="tablebox">
+    <table>
+      <thead>
+        <tr><th>资料名称</th><th>类别</th><th>用途</th><th>可否公开</th></tr>
+      </thead>
+      <tbody>
+        <!-- 索引行：复制整行改内容 -->
+        <tr><td>气象台账填报格式（样例）</td><td>填报规范</td><td>统一口径、交接班核对</td><td><span class="tag">公开·已脱敏</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>避碰与雾航要点摘要</td><td>知识摘要</td><td>日常温习</td><td><span class="tag">公开</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>公开法规条文摘要</td><td>法规</td><td>备查索引，不作文书依据</td><td><span class="tag">公开</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>证书与检验到期台账</td><td>内部台账</td><td>本船内部预警</td><td><span class="tag warn">不上站</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>船员名册与证书复印件</td><td>个人信息</td><td>配员与证书核对</td><td><span class="tag warn">不上站</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>船舶证书扫描件、检验报告原件</td><td>船舶文书</td><td>受检出示</td><td><span class="tag warn">不上站</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ================= 六、关于本站 ================= -->
+<section id="about">
+  <h2><span class="num">六</span>关于本站</h2>
+  <div class="card">
+    <h3>这站是什么</h3>
+    <p class="k">一份公开资料的索引与样例展示页，用于学习、交流、口径统一。</p>
+    <p>它不是资料库，也不是内部台账的服务器；原件永远在船存与本地盘，不在网上。</p>
+  </div>
+  <div class="card">
+    <h3>内容边界（硬规矩）</h3>
+    <p>不上：内部台账原件与截图、船员真名与证件号、身份证信息、联系方式、船位坐标与 AIS 截图、证书与检验报告扫描件、公司往来文件。</p>
+    <p>只上：公开法规摘要、通行做法、科普常识、合成样例、脱敏目录。</p>
+  </div>
+  <div class="card">
+    <h3>更新方式</h3>
+    <p>全站一个 HTML 文件，改完保存、重新上传即生效；改法见文件顶部注释。</p>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer>
+  <p>盛世桃源 · 海事公开资料索引　｜　最后更新：<span id="upd">2026-11-28</span></p>
+  <p>本页内容供学习参考，不构成法律、检验或操作依据；正式作业以现行法规原文与主管机关要求为准。</p>
+  <p>本站不含任何内部台账、个人信息与船舶文书原件。</p>
+</footer>
+
+</div>
+</body>
+</html>
