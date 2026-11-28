@@ -4,19 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>盛世桃源 · 海事公开资料索引</title>
-<meta name="description" content="海事公开资料索引：气象台账样例、避碰与号灯摘要、航行科普、公开法规摘要、资料目录。不含任何内部台账与个人信息。">
+<meta name="description" content="海事公开资料索引：每日一题、气象台账样例、避碰与号灯摘要、航行科普、公开法规摘要、资料目录。不含任何内部台账与个人信息。">
+<script>
+/* 先把主题与字号读出来，避免打开瞬间闪白 */
+(function(){
+  try{
+    var t=localStorage.getItem('sy_theme'); if(t) document.documentElement.setAttribute('data-theme',t);
+    var f=localStorage.getItem('sy_fs');    if(f) document.documentElement.setAttribute('data-fs',f);
+  }catch(e){}
+})();
+</script>
 <!--
   ================================================================
-  盛世桃源 · 海事公开资料索引（单页静态站）
+  盛世桃源 · 海事公开资料索引（单页静态站）  v2
   ----------------------------------------------------------------
   【改动指南】——不用懂代码，照这个改就行
   1. 改站名：搜「盛世桃源」，出现两处（<title> 和页头 h1），一起改。
-  2. 加一条气象样例：搜「气象样例行」，整行 <tr>...</tr> 复制一份，
+  2. 加一道题：搜「题目：」，在 const QUIZ = [ ... ] 里照格式加一条，
+     格式 {q:"题干", o:["A","B","C","D"], a:0, why:"解析"}，a 是正确选项序号（从 0 数）。
+  3. 加一条气象样例：搜「气象样例行」，整行 <tr>...</tr> 复制一份，
      改日期、时间、天气、风、云、浪即可。
-  3. 加一条法规：搜「法规条目」，复制整段 <article>…</article> 改文字。
-  4. 加一个资料：搜「索引行」，复制整行 <tr>…</tr>。
-  5. 改更新日期：搜「最后更新」，改那一行日期。
-  6. 全站只有这一个文件，样式在 <style> 里，不用装任何东西。
+  4. 加一条法规：搜「法规条目」，复制整段 <article>…</article> 改文字。
+  5. 加一个资料：搜「索引行」，复制整行 <tr>…</tr>。
+  6. 改更新日期：搜「最后更新」，改那一行日期。
+  7. 全站只有这一个文件，样式在 <style> 里，脚本在内联 <script> 里，不用装任何东西。
+
+  【v2 新增】每日一题（题库在页面底部 JS 里）、暗色/亮色切换、字号小/中/大。
+    这三样都是浏览器本地记住，不上传、不联网、不收集任何信息。
 
   【铁律】这个文件是要上传到公网的：
     只放公开常识、公开法规、合成样例数据。
@@ -25,21 +39,37 @@
   ================================================================
 -->
 <style>
-/* ========== 基础变量：想换配色，改这六行就够 ========== */
+/* ========== 基础变量：想换配色，改这一组就够 ========== */
 :root{
   --ink:#1f2933;        /* 正文墨色 */
   --ink-soft:#5b6b7a;   /* 次要文字 */
   --line:#dde3e9;       /* 分隔线 */
   --bg:#fbfcfd;         /* 页面底色 */
   --card:#ffffff;       /* 卡片底色 */
+  --bg-soft:#f4f7f9;    /* 浅底块（提示条、表头） */
   --accent:#2f5d7c;     /* 点缀色（深蓝，海事味道） */
+  --warn-fg:#8a4b00; --warn-bg:#fdf7ee; --warn-line:#e8d3b0;
+  --good-fg:#1d6b3f; --good-bg:#eef7f1; --good-line:#c7e3d2;
 }
+/* 暗色：点一下按钮就切到这组 */
+html[data-theme="dark"]{
+  --ink:#e4ecf2; --ink-soft:#9babb8; --line:#2b3a47; --bg:#0f1720; --card:#16202a;
+  --bg-soft:#1b2731; --accent:#7fb3d5;
+  --warn-fg:#e0b479; --warn-bg:#2a2114; --warn-line:#5a4425;
+  --good-fg:#8fd3a8; --good-bg:#14291d; --good-line:#2f5a40;
+}
+/* 字号三档：改 html 根字号，全站跟着放大缩小 */
+html{font-size:16px}
+html[data-fs="s"]{font-size:15px}
+html[data-fs="l"]{font-size:18px}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
-  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;
+  font-size:1rem;line-height:1.85;-webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;
 }
 .wrap{max-width:860px;margin:0 auto;padding:0 20px 72px}
 
@@ -47,16 +77,27 @@ body{
 header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
 h1{
   font-family:"Noto Serif SC","Songti SC","SimSun",serif;
-  font-size:34px;letter-spacing:.06em;margin:0 0 6px;font-weight:700;color:var(--ink);
+  font-size:2.125em;letter-spacing:.06em;margin:0 0 6px;font-weight:700;color:var(--ink);
 }
-.sub{color:var(--ink-soft);font-size:15px;letter-spacing:.04em;margin:0}
+.sub{color:var(--ink-soft);font-size:.94em;letter-spacing:.04em;margin:0}
 .disclaim{
-  margin-top:18px;padding:12px 14px;background:#f4f7f9;border-left:3px solid var(--accent);
-  font-size:13.5px;color:var(--ink-soft);line-height:1.7;
+  margin-top:18px;padding:12px 14px;background:var(--bg-soft);border-left:3px solid var(--accent);
+  font-size:.84em;color:var(--ink-soft);line-height:1.7;
 }
 
+/* ========== 控制条：主题 / 字号 ========== */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-size:.875em}
+.tools .lab{color:var(--ink-soft);margin-right:2px}
+.btn{
+  font:inherit;font-size:1em;cursor:pointer;padding:4px 11px;border-radius:2px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"] .btn.on{color:#0f1720}
+
 /* ========== 导航（手机端自动换行） ========== */
-nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:20px 0 4px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding:20px 0 4px;font-size:.875em}
 nav a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
 nav a:hover{border-bottom-color:var(--accent)}
 
@@ -64,47 +105,72 @@ nav a:hover{border-bottom-color:var(--accent)}
 section{padding-top:44px}
 h2{
   font-family:"Noto Serif SC","Songti SC","SimSun",serif;
-  font-size:20px;margin:0 0 4px;letter-spacing:.04em;font-weight:700;
+  font-size:1.25em;margin:0 0 4px;letter-spacing:.04em;font-weight:700;
 }
-h2 .num{color:var(--accent);font-size:15px;margin-right:8px;font-weight:400;letter-spacing:0}
-.lead{color:var(--ink-soft);font-size:14px;margin:0 0 18px}
+h2 .num{color:var(--accent);font-size:.75em;margin-right:8px;font-weight:400;letter-spacing:0}
+.lead{color:var(--ink-soft);font-size:.875em;margin:0 0 18px}
 hr.rule{border:0;border-top:1px solid var(--line);margin:0}
 
 .card{
   background:var(--card);border:1px solid var(--line);border-radius:2px;
   padding:18px 20px;margin:16px 0;
 }
-.card h3{font-size:15px;margin:0 0 8px;font-weight:600;color:var(--accent)}
-.card p{margin:6px 0;font-size:14.5px;color:var(--ink-soft)}
+.card h3{font-size:.94em;margin:0 0 8px;font-weight:600;color:var(--accent)}
+.card p{margin:6px 0;font-size:.906em;color:var(--ink-soft)}
 .card p.k{color:var(--ink)}
+
+/* ========== 每日一题 ========== */
+.quiz{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:18px 20px;margin:16px 0}
+.qmeta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.78em;color:var(--ink-soft);letter-spacing:.02em}
+.qtext{font-size:1.02em;color:var(--ink);margin:8px 0 14px;font-weight:600;line-height:1.7}
+.opts{display:grid;gap:8px}
+.opt{
+  text-align:left;font:inherit;font-size:.9em;line-height:1.6;cursor:pointer;
+  padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--bg-soft);color:var(--ink);
+  display:flex;gap:10px;align-items:flex-start;width:100%;
+}
+.opt:hover{border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt .oi{color:var(--ink-soft);font-weight:600;flex:none}
+.opt.ok{border-color:var(--good-line);background:var(--good-bg)}
+.opt.ok .oi{color:var(--good-fg)}
+.opt.bad{border-color:var(--warn-line);background:var(--warn-bg)}
+.opt.bad .oi{color:var(--warn-fg)}
+.res{margin-top:14px;padding:10px 12px;font-size:.875em;line-height:1.7;border:1px solid var(--line);border-radius:2px;display:none;color:var(--ink-soft)}
+.res.show{display:block}
+.res.good{border-color:var(--good-line);background:var(--good-bg)}
+.res.bad{border-color:var(--warn-line);background:var(--warn-bg)}
+.res strong{margin-right:6px}
+.qfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:.78em;color:var(--ink-soft)}
+.qfoot .sp{flex:1}
 
 /* ========== 表格（手机端可横向滚动） ========== */
 .tablebox{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
-table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+table{border-collapse:collapse;width:100%;font-size:.844em;min-width:520px}
 th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
-th{background:#f4f7f9;color:var(--ink);font-weight:600;white-space:nowrap}
-td.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12.5px;color:var(--ink-soft)}
+th{background:var(--bg-soft);color:var(--ink);font-weight:600;white-space:nowrap}
+td.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:.93em;color:var(--ink-soft)}
 .tag{
   display:inline-block;padding:1px 7px;border:1px solid var(--line);border-radius:2px;
-  font-size:12px;color:var(--ink-soft);background:#fafbfc;white-space:nowrap;
+  font-size:.89em;color:var(--ink-soft);background:var(--bg-soft);white-space:nowrap;
 }
-.tag.warn{color:#8a4b00;border-color:#e8d3b0;background:#fdf7ee}
+.tag.warn{color:var(--warn-fg);border-color:var(--warn-line);background:var(--warn-bg)}
 
 /* ========== 法规条目 ========== */
 article{border-left:2px solid var(--line);padding:2px 0 2px 16px;margin:18px 0}
-article .src{font-size:12.5px;color:var(--ink-soft);margin:0 0 6px;letter-spacing:.02em}
-article .txt{font-size:14.5px;margin:0}
+article .src{font-size:.86em;color:var(--ink-soft);margin:0 0 6px;letter-spacing:.02em}
+article .txt{font-size:.906em;margin:0}
 
 /* ========== 页脚 ========== */
-footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-soft)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:.813em;color:var(--ink-soft)}
 footer p{margin:6px 0}
 
 /* ========== 手机端微调 ========== */
 @media (max-width:600px){
-  h1{font-size:27px}
+  h1{font-size:1.69em}
   header{padding-top:36px}
   .wrap{padding:0 16px 56px}
-  .card{padding:15px 16px}
+  .card,.quiz{padding:15px 16px}
 }
 </style>
 </head>
@@ -115,12 +181,20 @@ footer p{margin:6px 0}
 <header>
   <h1>盛世桃源</h1>
   <p class="sub">海事公开资料索引 · 岸边笔记</p>
+  <div class="tools">
+    <button class="btn" id="btnTheme" type="button" aria-label="切换明暗">☾ 暗色</button>
+    <span class="lab">字号</span>
+    <button class="btn" id="fsS" type="button" data-fs="s">小</button>
+    <button class="btn" id="fsM" type="button" data-fs="m">中</button>
+    <button class="btn" id="fsL" type="button" data-fs="l">大</button>
+  </div>
   <div class="disclaim">
     本站只收公开类资料：公开法规摘要、通行做法、合成样例数据、资料目录。<br>
     不含任何内部台账原件、船员个人信息、证书扫描件、船位与作业细节。<br>
     所有内容供学习参考，正式作业与受检以现行法规原文、主管机关要求及船舶证书原件为准。
   </div>
   <nav>
+    <a href="#quiz">每日一题</a>
     <a href="#log">气象台账样例</a>
     <a href="#know">海事知识摘要</a>
     <a href="#sail">航行科普</a>
@@ -130,9 +204,32 @@ footer p{margin:6px 0}
   </nav>
 </header>
 
-<!-- ================= 一、气象台账样例 ================= -->
+<!-- ================= 一、每日一题 ================= -->
+<section id="quiz">
+  <h2><span class="num">一</span>每日一题</h2>
+  <p class="lead">题库只取公开规则常识，答错就当复习。答案与解析为要点归纳，正式判断以规则原文与主管机关要求为准。</p>
+
+  <div class="quiz">
+    <div class="qmeta">
+      <span id="qno">第 01 题</span>
+      <span id="score">已答 0 题 · 对 0 · 错 0</span>
+    </div>
+    <div class="qtext" id="q">正在载入题目…</div>
+    <div class="opts" id="opts"></div>
+    <div class="res" id="res"></div>
+    <div class="qfoot">
+      <button class="btn" id="btnNext" type="button">下一题 →</button>
+      <button class="btn" id="btnRand" type="button">抽一题</button>
+      <span class="sp"></span>
+      <span>进度只在本次浏览记住，不联网、不记录个人信息。</span>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+
+<!-- ================= 二、气象台账样例 ================= -->
 <section id="log">
-  <h2><span class="num">一</span>气象台账样例</h2>
+  <h2><span class="num">二</span>气象台账样例</h2>
   <p class="lead">下列数据为<strong>合成示例</strong>，用于演示填报格式，不对应任何真实观测记录。</p>
 
   <div class="card">
@@ -165,9 +262,9 @@ footer p{margin:6px 0}
 </section>
 <hr class="rule">
 
-<!-- ================= 二、海事知识摘要 ================= -->
+<!-- ================= 三、海事知识摘要 ================= -->
 <section id="know">
-  <h2><span class="num">二</span>海事知识摘要</h2>
+  <h2><span class="num">三</span>海事知识摘要</h2>
   <p class="lead">只写通行做法与常识要点，不涉及具体船舶、具体航次。</p>
 
   <div class="card">
@@ -197,9 +294,9 @@ footer p{margin:6px 0}
 </section>
 <hr class="rule">
 
-<!-- ================= 三、航行科普 ================= -->
+<!-- ================= 四、航行科普 ================= -->
 <section id="sail">
-  <h2><span class="num">三</span>航行科普</h2>
+  <h2><span class="num">四</span>航行科普</h2>
   <p class="lead">讲常识，不讲本船位置、不讲作业面细节。</p>
 
   <div class="card">
@@ -224,9 +321,9 @@ footer p{margin:6px 0}
 </section>
 <hr class="rule">
 
-<!-- ================= 四、公开法规摘要 ================= -->
+<!-- ================= 五、公开法规摘要 ================= -->
 <section id="law">
-  <h2><span class="num">四</span>公开法规摘要</h2>
+  <h2><span class="num">五</span>公开法规摘要</h2>
   <p class="lead">
     以下为公开法规的<strong>摘要与要点归纳</strong>，部分为原文摘句；
     引用、执法与受检一律以官方公布文本为准，本站不作法律依据。
@@ -264,9 +361,9 @@ footer p{margin:6px 0}
 </section>
 <hr class="rule">
 
-<!-- ================= 五、资料索引 ================= -->
+<!-- ================= 六、资料索引 ================= -->
 <section id="index">
-  <h2><span class="num">五</span>资料索引</h2>
+  <h2><span class="num">六</span>资料索引</h2>
   <p class="lead">只列“有什么、干什么用”，<strong>原件与内部台账一律不出站</strong>。</p>
 
   <div class="tablebox">
@@ -279,6 +376,8 @@ footer p{margin:6px 0}
         <tr><td>气象台账填报格式（样例）</td><td>填报规范</td><td>统一口径、交接班核对</td><td><span class="tag">公开·已脱敏</span></td></tr>
         <!-- 索引行 -->
         <tr><td>避碰与雾航要点摘要</td><td>知识摘要</td><td>日常温习</td><td><span class="tag">公开</span></td></tr>
+        <!-- 索引行 -->
+        <tr><td>避碰常识题库（每日一题）</td><td>训练题</td><td>自查、带新人</td><td><span class="tag">公开</span></td></tr>
         <!-- 索引行 -->
         <tr><td>公开法规条文摘要</td><td>法规</td><td>备查索引，不作文书依据</td><td><span class="tag">公开</span></td></tr>
         <!-- 索引行 -->
@@ -293,9 +392,9 @@ footer p{margin:6px 0}
 </section>
 <hr class="rule">
 
-<!-- ================= 六、关于本站 ================= -->
+<!-- ================= 七、关于本站 ================= -->
 <section id="about">
-  <h2><span class="num">六</span>关于本站</h2>
+  <h2><span class="num">七</span>关于本站</h2>
   <div class="card">
     <h3>这站是什么</h3>
     <p class="k">一份公开资料的索引与样例展示页，用于学习、交流、口径统一。</p>
@@ -309,16 +408,141 @@ footer p{margin:6px 0}
   <div class="card">
     <h3>更新方式</h3>
     <p>全站一个 HTML 文件，改完保存、重新上传即生效；改法见文件顶部注释。</p>
+    <p>暗色、字号、做题进度只存在你自己这台设备的浏览器里，不联网、不上传。</p>
   </div>
 </section>
 
 <!-- ================= 页脚 ================= -->
 <footer>
-  <p>盛世桃源 · 海事公开资料索引　｜　最后更新：<span id="upd">2026-11-28</span></p>
+  <p>盛世桃源 · 海事公开资料索引　｜　最后更新：<span id="upd">2026-11-28</span>（v2）</p>
   <p>本页内容供学习参考，不构成法律、检验或操作依据；正式作业以现行法规原文与主管机关要求为准。</p>
   <p>本站不含任何内部台账、个人信息与船舶文书原件。</p>
 </footer>
 
 </div>
+
+<!-- ================= 脚本：主题 / 字号 / 每日一题 ================= -->
+<script>
+(function(){
+  var root=document.documentElement;
+  /* ---------- 主题切换 ---------- */
+  var btnTheme=document.getElementById('btnTheme');
+  function themeLabel(){
+    btnTheme.textContent = root.getAttribute('data-theme')==='dark' ? '☀︎ 亮色' : '☾ 暗色';
+  }
+  btnTheme.addEventListener('click',function(){
+    var now = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', now);
+    try{ localStorage.setItem('sy_theme', now); }catch(e){}
+    themeLabel();
+  });
+  themeLabel();
+
+  /* ---------- 字号三档 ---------- */
+  var fsBtns=[document.getElementById('fsS'),document.getElementById('fsM'),document.getElementById('fsL')];
+  function markFs(){
+    var cur=root.getAttribute('data-fs')||'m';
+    fsBtns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-fs')===cur); });
+  }
+  fsBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var v=b.getAttribute('data-fs');
+      root.setAttribute('data-fs', v);
+      try{ localStorage.setItem('sy_fs', v); }catch(e){}
+      markFs();
+    });
+  });
+  markFs();
+
+  /* ---------- 每日一题：题库 ---------- */
+  var QUIZ=[
+    {q:"交叉相遇局面中，他船位于你右舷，谁应让路？",o:["我船让路","他船让路","各自向右转向","先鸣笛的一方让路"],a:0,why:"《避碰规则》第十五条：有他船在本船右舷的，本船应给他船让路。"},
+    {q:"追越过程中，让路责任在谁？",o:["被追越船","追越船","两船各让一半","航速快的船"],a:1,why:"第十三条：追越船应给被追越船让路，直至完全让清为止。"},
+    {q:"对遇局面（互见中迎面相遇）应如何行动？",o:["各自向右转向","各自向左转向","只要减速即可","保持航向航速"],a:0,why:"第十四条：各船应向右转向，从他船左舷通过。"},
+    {q:"机动船与帆船构成碰撞危险时，一般谁让路？",o:["帆船","机动船","总长更长的一方","先看见对方的一方"],a:1,why:"第十八条：机动船在航时应给帆船让路。"},
+    {q:"夜间，在航机动船最基本的号灯组合是？",o:["前后桅灯＋两舷灯＋尾灯","两盏红环照灯","一绿一白两盏环照灯","仅一盏白环照灯"],a:0,why:"第二十三条：在航机动船显示前后桅灯、舷灯与尾灯。"},
+    {q:"舷灯的颜色配置是？",o:["左红右绿","左绿右红","两侧都是白","两侧都是黄"],a:0,why:"第二十一条：左舷红灯、右舷绿灯，各照向正前方及同侧舷侧。"},
+    {q:"锚泊中的机动船，白天应显示什么？",o:["一个黑球","两个黑球","三个黑球","不需要显示"],a:0,why:"第三十条：锚泊船日间应在船的前部显示一个黑球。"},
+    {q:"失去控制的船舶，夜间应显示？",o:["两盏红环照灯（垂直布置）","三盏红环照灯","一盏绿环照灯","与普通在航船相同"],a:0,why:"第二十七条：失去控制船夜间显示两盏红环照灯，日间两个黑球。"},
+    {q:"正在捕鱼的拖网渔船，夜间应显示？",o:["上绿下白两盏环照灯","上红下绿两盏环照灯","两盏白灯","只显示桅灯"],a:0,why:"第二十六条：拖网渔船作业时显示上绿下白两盏环照灯。"},
+    {q:"能见度不良时，机动船对水移动，声号应怎么鸣？",o:["每不超过2分钟鸣一长声","每1分钟鸣两长声","连续鸣短声","不必鸣号"],a:0,why:"第三十五条：机动船对水移动时，每不超过2分钟鸣放一长声。"},
+    {q:"鸣放一短声表示？",o:["我船正在向右转向","我船正在向左转向","我船正在倒车","我要追越你"],a:0,why:"第三十四条：一短声表示本船正在向右转向。"},
+    {q:"鸣放两短声表示？",o:["我船正在向左转向","我船正在向右转向","我船正在后退","我船正在锚泊"],a:0,why:"第三十四条：两短声表示本船正在向左转向。"},
+    {q:"鸣放三短声表示？",o:["我船正在倒车（后退）","我船即将靠泊","我船失去控制","请你船让路"],a:0,why:"第三十四条：三短声表示本船正在倒车。"},
+    {q:"关于 AIS 与瞭望，正确的说法是？",o:["AIS 可以替代视觉瞭望","AIS 只是辅助，不能替代视觉与雷达瞭望","装了 AIS 就不必鸣号","AIS 显示即说明没有碰撞危险"],a:1,why:"第五条要求以视觉、听觉及一切有效手段保持正规瞭望；AIS 信息有延迟与缺失，不能替代。"},
+    {q:"判断“安全航速”的核心依据是？",o:["习惯航速","当时的环境与情况（能见度、通航密度、操纵性能等）","主机额定转速","上一班的速度"],a:1,why:"第六条：安全航速须结合能见度、通航密度、操纵性能、海况等因素确定，不是固定值。"},
+    {q:"让路船采取避碰行动，宜遵循的原则是？",o:["早、大、明显，避免一连串小动作","多次小幅修正","等对方先动","保持原速原向"],a:0,why:"第八条：行动应积极及早；环境许可时应避免一连串小动作。"},
+    {q:"直航船发觉让路船明显未按规定让路时，可以？",o:["保持航向航速不动","独自采取最有助于避碰的行动","一律立即左转","加速抢过船头"],a:1,why:"第十七条：直航船发觉让路船未按规定让路时，可独自采取最有助于避碰的行动。"},
+    {q:"能见度不良、两船互不相见时，让路船与直航船的划分？",o:["仍然适用","不再适用，各船都应采取避碰行动","只对渔船适用","由 VTS 指定一方让路"],a:1,why:"第十九条：能见度不良且不在互见中时，不适用让路船与直航船的规定，各船均应采取避碰行动。"},
+    {q:"发现走锚，通常第一步做什么？",o:["把锚链一次性收尽","先用车控制船位与船首向，再处理锚链","先抛第二只锚再收第一只","关掉主机等风停"],a:1,why:"通行做法：先用车控制局面，再按情况收放锚链，避免受力突变。"},
+    {q:"雾中进入能见度不良水域，首要措施是？",o:["保持原速尽快穿出","降至安全航速、备车、加强瞭望并鸣放声号","立即抛锚","关闭雷达减少干扰"],a:1,why:"第十九条与良好船艺：减速至安全航速、备车、加强瞭望、鸣放声号、开启号灯。"},
+    {q:"在渔船作业密集区避让，基本原则是？",o:["从渔船船头切过去","让清、让远，不赌对方会让","鸣笛后保持航向","紧贴养殖区边界走"],a:1,why:"渔船作业航向多变，避让须留足距离，早让、大角度让，不切船头。"},
+    {q:"锚泊中定期核对锚位的目的是？",o:["仅为填记录","及早发现走锚并及时处置","检查锚链油漆","向 VTS 报数"],a:1,why:"风流叠加易走锚，定期核对锚位与方位距离可及早发现异常。"}
+  ];
+
+  var qEl=document.getElementById('q'), oEl=document.getElementById('opts');
+  var rEl=document.getElementById('res'), sEl=document.getElementById('score'), nEl=document.getElementById('qno');
+  var cur=-1, locked=false, ok=0, ng=0;
+  var LETTERS='ABCD';
+
+  function dayIndex(){
+    var d=new Date();
+    return (d.getFullYear()*372 + d.getMonth()*31 + d.getDate()) % QUIZ.length;
+  }
+  function pad(n){ return (n<10?'0':'')+n; }
+
+  function render(i){
+    cur=i; locked=false;
+    var q=QUIZ[i];
+    nEl.textContent='第 '+pad(i+1)+' 题 / 共 '+QUIZ.length+' 题';
+    qEl.textContent=q.q;
+    oEl.innerHTML='';
+    q.o.forEach(function(t,k){
+      var b=document.createElement('button');
+      b.type='button'; b.className='opt';
+      var sp=document.createElement('span'); sp.className='oi'; sp.textContent=LETTERS.charAt(k);
+      b.appendChild(sp); b.appendChild(document.createTextNode(t));
+      b.addEventListener('click',function(){ answer(k,b); });
+      oEl.appendChild(b);
+    });
+    rEl.className='res'; rEl.innerHTML='';
+    updateScore();
+  }
+  function updateScore(){
+    sEl.textContent='已答 '+(ok+ng)+' 题 · 对 '+ok+' · 错 '+ng;
+  }
+  function answer(k,btn){
+    if(locked) return;
+    locked=true;
+    var q=QUIZ[cur];
+    Array.prototype.forEach.call(oEl.children,function(b,i){
+      b.disabled=true;
+      if(i===q.a) b.classList.add('ok');
+    });
+    if(k===q.a){
+      ok++;
+      rEl.className='res show good';
+      rEl.innerHTML='<strong>答对了。</strong>'+q.why;
+    }else{
+      ng++; btn.classList.add('bad');
+      rEl.className='res show bad';
+      rEl.innerHTML='<strong>答错了。</strong>'+q.why;
+    }
+    updateScore();
+  }
+
+  document.getElementById('btnNext').addEventListener('click',function(){
+    render((cur+1)%QUIZ.length);
+  });
+  document.getElementById('btnRand').addEventListener('click',function(){
+    if(QUIZ.length<2){ render(0); return; }
+    var i=cur;
+    while(i===cur){ i=Math.floor(Math.random()*QUIZ.length); }
+    render(i);
+  });
+
+  render(dayIndex());
+})();
+</script>
 </body>
 </html>
